@@ -1,0 +1,113 @@
+<style>
+    .ba {
+        position: relative;
+        width: min(900px, 100%);
+        aspect-ratio: 1 / 1;
+        /* pick a ratio that matches your images */
+        overflow: hidden;
+        user-select: none;
+        touch-action: none;
+        background: #fff;
+    }
+
+    /* Both images occupy the exact same box */
+    .ba__img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        /* ensures both render same scale in the box */
+        object-position: center;
+        /* keep both centered */
+        pointer-events: none;
+    }
+
+    /* Reveal the "new" image using a clip */
+    .ba__after {
+        clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+    }
+
+    /* Handle line */
+    .ba__handle {
+        position: absolute;
+        top: 0;
+        left: var(--pos);
+        transform: translateX(-50%);
+        width: 4px;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+    }
+
+    .ba__handle::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 44px;
+        height: 44px;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.55);
+        border: 2px solid #fff;
+    }
+
+    .ba__handle::after {
+        content: "⇆";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: #fff;
+        font-weight: 700;
+    }
+</style>
+
+<div class="ba" id="ba1" style="--pos:50%;">
+    <img class="ba__img ba__before"
+        src="https://www.store.utah.edu/product_images/2131341_media_Red_1.jpg?resizeid=5&resizeh=1200&resizew=1200"
+        alt="Old">
+
+    <img class="ba__img ba__after"
+        src="https://www.store.utah.edu/product_images/2131341_media_Charcoal_3.jpg?resizeid=5&resizeh=1200&resizew=1200"
+        alt="New">
+
+    <div class="ba__handle" aria-hidden="true"></div>
+</div>
+
+<script>
+    (function () {
+        const root = document.getElementById("ba1");
+        let dragging = false;
+
+        function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
+
+        function setPos(clientX) {
+            const r = root.getBoundingClientRect();
+            const x = clamp(clientX - r.left, 0, r.width);
+            root.style.setProperty("--pos", (x / r.width * 100) + "%");
+        }
+
+        function down(e) {
+            dragging = true;
+            const x = e.touches ? e.touches[0].clientX : e.clientX;
+            setPos(x);
+        }
+
+        function move(e) {
+            if (!dragging) return;
+            const x = e.touches ? e.touches[0].clientX : e.clientX;
+            setPos(x);
+        }
+
+        function up() { dragging = false; }
+
+        root.addEventListener("mousedown", down);
+        window.addEventListener("mousemove", move);
+        window.addEventListener("mouseup", up);
+
+        root.addEventListener("touchstart", down, { passive: true });
+        window.addEventListener("touchmove", move, { passive: true });
+        window.addEventListener("touchend", up);
+    })();
+</script>
